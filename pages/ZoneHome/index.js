@@ -34,28 +34,40 @@ Page({
     // 距离头部
     height_from_head: '',
     // 专区入口数据（网络图片）
-    zoneList: [
-      { id: 1, name: '钥匙分享', bgcolor: '#EFF1FC', icon: 'privateCar.png' },
-    ],
+    zoneList: [{
+      id: 1,
+      name: '钥匙分享',
+      bgcolor: '#EFF1FC',
+      icon: 'privateCar.png'
+    }, ],
     // 底部tab数据（网络图片）
     tabList: [],
     isShowInfo: false,
     servicePhone: '400-090-5050'
   },
   handleJumpInfo(evt) {
-    const { item = {} } = evt?.currentTarget?.dataset || {};
-    const { fileType, path: localPath, img } = item;
+    const {
+      item = {}
+    } = evt?.currentTarget?.dataset || {};
+    const {
+      fileType,
+      path: localPath,
+      img
+    } = item;
 
     const IMG_BASE_URL = 'https://k3a.wiselink.net.cn/img/';
-    const targetPath = fileType === 1
-      ? localPath
-      : `${IMG_BASE_URL}${img || ''}`;
-    const navigateUrl = fileType === 1
-      ? targetPath
-      : `/pages/agreementWebView/agreementWebView?url=${targetPath}`;
+    const targetPath = fileType === 1 ?
+      localPath :
+      `${IMG_BASE_URL}${img || ''}`;
+    const navigateUrl = fileType === 1 ?
+      targetPath :
+      `/pages/agreementWebView/agreementWebView?url=${targetPath}`;
 
     if (!navigateUrl) {
-      wx.showToast({ title: '跳转路径无效', icon: 'none' });
+      wx.showToast({
+        title: '跳转路径无效',
+        icon: 'none'
+      });
       return;
     }
 
@@ -63,12 +75,17 @@ Page({
       url: navigateUrl,
       fail: (err) => {
         console.error('页面跳转失败:', err);
-        wx.showToast({ title: '跳转失败，请重试', icon: 'none' });
+        wx.showToast({
+          title: '跳转失败，请重试',
+          icon: 'none'
+        });
       }
     });
   },
   handleMakePhoneCallWithConfirm() {
-    const { servicePhone } = this.data;
+    const {
+      servicePhone
+    } = this.data;
     // 第一步：弹出确认框，告知用户要拨打的号码
     wx.showModal({
       title: '拨打电话',
@@ -93,11 +110,15 @@ Page({
     });
   },
   handleOnExistingAccountTap() {
-    (0, wx.navigateTo)({ url: '/pages/system/managerLoginView/loginView' })
+    (0, wx.navigateTo)({
+      url: '/pages/system/managerLoginView/loginView'
+    })
   },
   // 获取系统头部各区域高度
   initSystemInfo() {
-    const { statusBarHeight: s } = wx.getWindowInfo()
+    const {
+      statusBarHeight: s
+    } = wx.getWindowInfo()
     const m = wx.getMenuButtonBoundingClientRect()
     if (!m) return
     const n = m.height + (m.top - s) * 2
@@ -111,7 +132,10 @@ Page({
   },
   // 转换背景图base64
   initialiImageBaseConversion() {
-    const [o, l] = [this, [{ path: "/assets/images/index/bg.png", key: "s_background_picture_of_the_front_page" }]];
+    const [o, l] = [this, [{
+      path: "/assets/images/index/bg.png",
+      key: "s_background_picture_of_the_front_page"
+    }]];
     (new class {
       constructor(t) {
         this.t = t;
@@ -122,8 +146,13 @@ Page({
         Promise.all(this.t.map((i, _, a) => new Promise((r, j) => this.p.readFile({
           filePath: i.path,
           encoding: 'base64',
-          success: (d) => r({ [i.key]: `data:image/png;base64,${d.data}` })
-        })))).then((s) => this.t[0] && o.setData(s.reduce((_, c) => ({ ..._, ...c }), {})));
+          success: (d) => r({
+            [i.key]: `data:image/png;base64,${d.data}`
+          })
+        })))).then((s) => this.t[0] && o.setData(s.reduce((_, c) => ({
+          ..._,
+          ...c
+        }), {})));
       }
     }(l));
   },
@@ -133,11 +162,17 @@ Page({
     try {
       (async (a, b, c) => {
         if (!a || !b || typeof c !== 'function') throw ___;
-        const d = await c(`${b.data.c_link}${a}`, { terminalId: 0 });
+        const d = await c(`${b.data.c_link}${a}`, {
+          terminalId: 0
+        });
         if (!d?.data?.content) throw ___;
-        b.setData({ g_banner_image: d.data.content });
+        b.setData({
+          g_banner_image: d.data.content
+        });
       })(__, $$, byGet).catch(e => e !== ___ && console.error(e));
-    } catch (e) { /* */ }
+    } catch (e) {
+      /* */
+    }
   },
   // 获取当前登录状态
   initLoginStatus() {
@@ -200,7 +235,9 @@ Page({
   },
   // 按xu分组并排序
   groupZoneByXu() {
-    const { zoneList } = this.data;
+    const {
+      zoneList
+    } = this.data;
     // 1. 分组
     const groupMap = {};
     zoneList.forEach(item => {
@@ -217,7 +254,9 @@ Page({
         serial_number: Number(serial_number),
         list: groupMap[serial_number]
       }));
-    this.setData({ groupedZoneList });
+    this.setData({
+      groupedZoneList
+    });
   },
   // 获取使用指南
   initBookList() {
@@ -231,18 +270,37 @@ Page({
   },
   // 动态改变轮播图高度
   LoadOnUseGuideImageLoad(e) {
-    const [self, { currentTarget: { dataset: { flag: mark } = {} } = {} }] = [this, e ?? {}];
+    const [self, {
+      currentTarget: {
+        dataset: {
+          flag: mark
+        } = {}
+      } = {}
+    }] = [this, e ?? {}];
     (async () => {
       try {
-        const { detail: { width: w, height: h } = {} } = e ?? {};
+        const {
+          detail: {
+            width: w,
+            height: h
+          } = {}
+        } = e ?? {};
         if (!w || !h || typeof w !== 'number' || typeof h !== 'number') throw Symbol();
-        const { windowWidth: winW } = await wx.getSystemInfo({});
+        const {
+          windowWidth: winW
+        } = await wx.getSystemInfo({});
         if (!winW || typeof winW !== 'number') throw Symbol();
         const ratioH = h / w * winW;
         const validH = isFinite(ratioH) ? ratioH : 0;
-        mark === 'use' && self.setData({ s_use_height: validH });
-        mark === 'banner' && self.setData({ s_banner_height: validH });
-      } catch (err) { err.description || console.error('imgLoadErr:', err); }
+        mark === 'use' && self.setData({
+          s_use_height: validH
+        });
+        mark === 'banner' && self.setData({
+          s_banner_height: validH
+        });
+      } catch (err) {
+        err.description || console.error('imgLoadErr:', err);
+      }
     })();
   },
   // 跳转到视频播放页面
@@ -277,15 +335,28 @@ Page({
     // 获取使用指南
     this.initBookList()
     // 定义需要存入缓存的字段集合
-    const cacheFields = {
-      title_name: options?.name,
-      bgcolor: options?.bgcolor,
-      subtitle: options?.subtitle,
-      stfontSize: options?.stfontSize
-    };
-    this.setData(cacheFields, () => {
-      wx.setStorageSync('cacheFields', cacheFields);
-    });
+    if (options?.name) {
+      const cacheFields = {
+        title_name: options?.name,
+        bgcolor: options?.bgcolor,
+        subtitle: options?.subtitle,
+        stfontSize: options?.stfontSize
+      };
+      this.setData(cacheFields, () => {
+        wx.setStorageSync('cacheFields', cacheFields);
+      });
+    }else{
+      try {
+        const cacheFields = wx.getStorageSync('cacheFields') || {};
+        const updateData = {};
+        ['title_name', 'bgcolor', 'subtitle', 'stfontSize'].forEach(key => {
+          if (cacheFields[key] !== undefined) updateData[key] = cacheFields[key];
+        });
+        updateData && Object.keys(updateData).length && this.setData(updateData);
+      } catch (e) {
+        console.error('读取缓存并设置页面数据失败：', e);
+      }
+    }
   },
   onShow() {
     this.initZoneInfo()
@@ -293,17 +364,21 @@ Page({
     this.initSystemInfo()
     // 获取是否显示温馨提示
     this.inIsShowInfo()
+    console.log(this.data.cacheFields)
     // 读取缓存中的四个值并设置到页面数据
-    try {
-      const cacheFields = wx.getStorageSync('cacheFields') || {};
-      const updateData = {};
-      ['title_name', 'bgcolor', 'subtitle', 'stfontSize'].forEach(key => {
-        if (cacheFields[key] !== undefined) updateData[key] = cacheFields[key];
-      });
-      updateData && Object.keys(updateData).length && this.setData(updateData);
-    } catch (e) {
-      console.error('读取缓存并设置页面数据失败：', e);
-    }
+    // if (!this.data.title_name) {
+    //   // 读取缓存中的四个值并设置到页面数据
+    //   try {
+    //     const cacheFields = wx.getStorageSync('cacheFields') || {};
+    //     const updateData = {};
+    //     ['title_name', 'bgcolor', 'subtitle', 'stfontSize'].forEach(key => {
+    //       if (cacheFields[key] !== undefined) updateData[key] = cacheFields[key];
+    //     });
+    //     updateData && Object.keys(updateData).length && this.setData(updateData);
+    //   } catch (e) {
+    //     console.error('读取缓存并设置页面数据失败：', e);
+    //   }
+    // }
   },
   onReady() {
     // 获取登录状态
@@ -316,7 +391,9 @@ Page({
 
   // 点击“咨询” 显示入群二维码
   handleShowContact() {
-    this.setData({ join_the_group_modal: true })
+    this.setData({
+      join_the_group_modal: true
+    })
   },
   // 点击关闭咨询&群二维码
   handleQRClose() {
@@ -330,22 +407,36 @@ Page({
       sources: [{
         url: this.data.personal_qr_code, // 图片路径
         type: 'image',
-      },],
+      }, ],
     });
   },
   // 切换底部导航
   handleSwitchTabNavigation(evt) {
-    const { currentTarget: { dataset: { index: idx = null } = {} } = {} } = evt ?? {};
+    const {
+      currentTarget: {
+        dataset: {
+          index: idx = null
+        } = {}
+      } = {}
+    } = evt ?? {};
     if (idx === null) return;
-    const { tabList = [] } = this.data;
-    const { pagePath: targetUrl } = tabList[idx] ?? {};
+    const {
+      tabList = []
+    } = this.data;
+    const {
+      pagePath: targetUrl
+    } = tabList[idx] ?? {};
     if (!targetUrl) return;
     const [currentPage] = getCurrentPages().slice(-1);
-    const { route: currentPath } = currentPage ?? {};
+    const {
+      route: currentPath
+    } = currentPage ?? {};
     if (!currentPath) return;
     const targetPurePath = targetUrl.split('?')[0];
     console.log(currentPath, targetPurePath);
-    currentPath !== targetPurePath && wx.redirectTo({ url: `/${targetUrl}` });
+    currentPath !== targetPurePath && wx.redirectTo({
+      url: `/${targetUrl}`
+    });
   },
   // 返回上一页面
   handleBackHome() {
