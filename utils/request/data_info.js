@@ -317,7 +317,25 @@ const u_getCityBoundary = {
   URL: fin3plusUrl + "efenceApi/getCityBoundary",
 }
 
+
+const u_scheduledCarApiList = {
+  URL: fin3plusUrl + "scheduledCarApi/list",
+}
+const u_scheduledAddUpdate = {
+  URL: fin3plusUrl + "scheduledCarApi/addOrUpdate",
+}
+const u_scheduledDel = {
+  URL: fin3plusUrl + "scheduledCarApi/del",
+}
+const u_carList = {
+  URL: fin3plusUrl + "carapi/getCarList",
+}
+
 module.exports = {
+  u_scheduledCarApiList,
+  u_scheduledAddUpdate,
+  u_scheduledDel,
+  u_carList,
   u_getCityBoundary,
   u_shareRecord,
   u_shareCarToOta,

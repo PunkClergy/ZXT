@@ -1,112 +1,146 @@
-<view class='top-container'>
-  <map id="{{mapId}}"  scale='{{scale}}'  bindmarkertap='markertap' polyline="{{polyline}}" include-points="{{includePoints}}" markers="{{markers}}" longitude="{{longitude}}" latitude="{{latitude}}"   show-scale="true" style="width:100%;height:{{mapHeight}}px">
+<view class="page-wrap">
+	<!-- 空状态：管控规则列表为空时展示 -->
+	<view wx:if="{{showAgreementList.length === 0}}" class="empty-wrap">
+		<text class="empty-txt">暂无管控规则</text>
+	</view>
+	<!-- 管控规则列表容器 -->
+	<view wx:else class="agreement-list">
+		<!-- 单条管控规则卡片，循环渲染展示 -->
+		<view class="agreement-item" wx:for="{{agreementList}}" wx:key="id">
+			<!-- 卡片头部：标题 + 编辑、删除按钮 -->
+			<view class="item-top">
+				<text class="item-title">{{item.title}}</text>
+				<view class="item-operate">
+					<view class="edit-btn" bindtap="openEditPopup" data-item="{{item}}">编辑</view>
+					<view class="del-btn" bindtap="handleDelete" data-item="{{item}}">删除</view>
+				</view>
+			</view>
+			<view class="item-row">
+				<text class="label">时间范围</text>
+				<text class="value">{{item.starttime || '-'}} ~ {{item.endtime || '-'}}</text>
+			</view>
+			<view class="item-row">
+				<text class="label">生效星期</text>
+				<text class="value">{{formatWeekDay(item.dayofweek)}}</text>
+			</view>
+			<view class="item-row">
+				<text class="label">使用权限</text>
+				<text class="value allowuse-tag {{item.allowuse === 1 ? 'enable' : ''}}">{{item.allowuse === 1 ? '允许' : '禁止'}}</text>
+			</view>
+			<view class="item-row" wx:if="{{item.bak}}">
+				<text class="label">备注</text>
+				<text class="value">{{item.bak}}</text>
+			</view>
+			<view class="item-row car-row-wrap" wx:if="{{item.vehids}}">
+				<text class="label">绑定车辆</text>
+				<text class="view-car-mini-btn" bindtap="openViewCarPopup" data-item="{{item}}">查看已绑车辆</text>
+			</view>
+			<view class="item-btn-wrap">
+				<button class="bind-car-btn" bindtap="openCarPopup" data-item="{{item}}">绑定车辆</button>
+			</view>
+		</view>
+	</view>
+	<!-- 底部固定新增管控规则按钮 -->
+	<view class="btn-bottom-wrap">
+		<button class="add-btn" bindtap="openAddPopup">新增管控规则</button>
+	</view>
+	<!-- 新增/编辑规则弹窗 -->
+	<view class="popup-mask" wx:if="{{popupShow}}" bindtap="closePopup">
+		<view class="popup-box" catchtap="noop">
+			<view class="popup-header">
+				<text class="popup-title">{{isEdit ? '修改规则' : '新增规则'}}</text>
+				<view class="close-icon" bindtap="closePopup">×</view>
+			</view>
+			<scroll-view scroll-y class="popup-body popup-scroll-body">
+				<view class="form-item">
+					<text class="form-label">规则标题</text>
+					<input class="form-input" value="{{formData.title}}" bindinput="onTitleInput" placeholder="请输入规则标题" />
+				</view>
+				<view class="form-item">
+					<text class="form-label">是否允许使用</text>
+					<picker value="{{allowusePickerIndex}}" range="{{allowuseRange}}" bindchange="onAllowuseChange">
+						<view class="picker-view">
+							<text>{{formData.allowuse === 1 ? '允许' : '禁止'}}</text>
+						</view>
+					</picker>
+				</view>
+				<view class="form-row-two">
+					<view class="form-item flex-item">
+						<text class="form-label">开始时间</text>
+						<picker mode="time" value="{{formData.starttime}}" bindchange="onStartTimeChange">
+							<view class="picker-view">
+								<text>{{formData.starttime || '请选择时间'}}</text>
+							</view>
+						</picker>
+					</view>
+					<view class="form-item flex-item">
+						<text class="form-label">结束时间</text>
+						<picker mode="time" value="{{formData.endtime}}" bindchange="onEndTimeChange">
+							<view class="picker-view">
+								<text>{{formData.endtime || '请选择时间'}}</text>
+							</view>
+						</picker>
+					</view>
+				</view>
+				<view class="form-item">
+					<text class="form-label">生效星期</text>
+					<view class="week-select-wrap">
+						<view class="week-item {{weekMap[idx] ? 'active' : ''}}" wx:for="{{weekList}}" wx:key="idx" wx:for-index="idx" bindtap="toggleWeek" data-idx="{{idx}}">
+							{{item}}
+						</view>
+					</view>
+				</view>
 
-  <view class='car-time-parent' wx:if="{{type == 1 && code != ''}}">
-    <view class='car-info-text'>使用时间</view>
-    <view class='address-info-text'>{{rentTimeInfo}}</view>
-  </view>
-
-  <!--
-  <view class='car-time-parent' hidden="{{isShowRentView || type == 0}}" bindtap="rentViewTap">
-    <view class='car-info-text'>订单信息</view>
-    <view class='address-info-text'>{{rentTimeInfo}}</view>
-  </view>
-  
-  <view class='car-time-parent' wx:if="{{type==3 && code != ''}}">
-    <view class='car-info-text'>{{plateNumber}}</view>
-    <view class='address-info-text'>开始使用时间：{{rentTimeInfo}}</view>
-  </view>
-
-  <view class='car-time-parent' wx:if="{{type==2}}">
-    <view class='car-info-text'>工单任务</view>
-    <view class='address-info-text'>任务时间：{{work.receivedate}}</view>
-    <view class='address-info-text'>接车地点：{{work.receiveaddress}}</view>
-    <view class='address-info-text'>送车地点：{{work.giveaddress}}</view>
-  </view>
--->
-
-  <cover-image id="-4" bindtap="controlTap" class='network-icon' src="{{networkControlImg}}" wx:if="{{networkControlImg.length > 0}}"></cover-image>
-  <cover-image id="-5" bindtap="controlTap" class='bluetooth-icon' src="{{bluetoothControlImg}}"  wx:if="{{bluetoothControlImg.length > 0}}"></cover-image>
-  <cover-image id="-3" bindtap="controlTap" class='position-icon' src="{{positionUrl}}" wx:if="{{positionUrl.length > 0}}"></cover-image>
-  <cover-image id="-6" bindtap="controlTap" class='pnavigation-icon' src="{{navigationUrl}}" wx:if="{{navigationUrl.length > 0}}"></cover-image>
-  <cover-image id="{{kefuControlId}}" bindtap="controlTap" class='kefu-icon' src="../../assets/images/kefu.png" wx:if="{{navigationUrl.length > 0}}"></cover-image>
-  <cover-image id="-8" bindtap="controlTap" class='person-icon' src="../../assets/images/user3.png" wx:if="{{navigationUrl.length > 0}}"></cover-image>
-
-<!--
-  <view hidden="{{type != 0 && type != 1}}">
-  <button hidden="{{type != 0}}" class="zuche-icon"  bindtap="subletTap">转租</button>
-  <button hidden="{{type != 1}}" class="zuche-icon" style="background-color: red;" bindtap="rentalTap">{{rentButtonName}}</button>
+				<view class="form-item">
+					<text class="form-label">备注</text>
+					<textarea class="form-textarea" value="{{formData.bak}}" bindinput="onBakInput" placeholder="填写备注" auto-height></textarea>
+				</view>
+			</scroll-view>
+			<view class="popup-btns">
+				<button class="btn-cancel" bindtap="closePopup">取消</button>
+				<button class="btn-save" bindtap="handleSave">保存</button>
+			</view>
+		</view>
+	</view>
+	<!-- 绑定车辆多选弹窗 -->
+	<view class="popup-mask" wx:if="{{carPopupShow}}" bindtap="closeCarPopup">
+		<view class="popup-box car-popup" catchtap="noop">
+			<view class="popup-header">
+				<text class="popup-title">绑定车辆</text>
+				<view class="close-icon" bindtap="closeCarPopup">×</view>
+			</view>
+			<scroll-view scroll-y class="popup-body car-scroll">
+				<view class="car-item" wx:for="{{carList}}" wx:key="id">
+					<view class="car-checkbox {{item.checked ? 'checked' : ''}}" bindtap="toggleCar" data-car="{{item}}"></view>
+					<text class="car-name">{{item.platenumber}}</text>
+				</view>
+			</scroll-view>
+			<view class="popup-btns">
+				<button class="btn-cancel" bindtap="closeCarPopup">取消</button>
+				<button class="btn-save" bindtap="confirmBindCar">确认</button>
+			</view>
+		</view>
+	</view>
+	<!-- 已绑车辆只读查看弹窗【解除绑定、全部解绑】 -->
+	<view class="popup-mask" wx:if="{{viewCarPopupShow}}" bindtap="closeViewCarPopup">
+		<view class="popup-box car-popup" catchtap="noop">
+			<view class="popup-header">
+				<text class="popup-title">绑定车辆</text>
+				<view class="close-icon" bindtap="closeViewCarPopup">×</view>
+			</view>
+			<scroll-view scroll-y class="popup-body car-scroll">
+				<view wx:if="{{viewCarArr.length === 0}}" class="empty-car">
+					<text>暂无绑定车辆</text>
+				</view>
+				<view class="view-car-item" wx:for="{{viewCarArr}}" wx:key="id">
+					<text class="plate-text">{{item.platenumber}}</text>
+					<text class="unbind-single-btn" bindtap="handleUnbindSingleCar" data-car="{{item}}">解除绑定</text>
+				</view>
+			</scroll-view>
+			<view class="popup-btns">
+				<button wx:if="{{viewCarArr.length > 0}}" class="btn-cancel" bindtap="handleUnbindAllCar">全部解绑</button>
+				<button class="btn-single" bindtap="closeViewCarPopup">关闭</button>
+			</view>
+		</view>
+	</view>
 </view>
--->
-<view wx:if="{{type==2}}">
-  <button class="zuche-icon"  bindtap="uploadImg">完成任务</button>
-</view>
-
-<view wx:if="{{isShowRentView && type == 0}}">
-  <button class="zuche-icon"  bindtap="uploadImg" style="background-color: red;">归还车辆</button>
-</view>
-
- <!--
-<view wx:if="{{type==3 && selectSn !=''}}">
-  <button wx:if="{{!hasUsedCar}}" class="zuche-icon" bindtap="useCarTap">使用车辆</button>
-  <button wx:if="{{hasUsedCar}}" class="zuche-icon" bindtap="returnCarTap" style="background-color: red;">停用车辆</button>
-</view>
- 
-<view wx:if="{{type==3 && selectSn !=''}}">
-  <button wx:if="{{!hasUsedCar}}" class="share-icon"  bindtap="subletTap">分享车辆</button>
-</view>
-
-  <cover-view style="display: flex;">
-    <input class="code-input" style="margin: auto;" name="userName"  placeholder="请输入密钥" />
-    <button class="code-button" style="margin: auto;" plain="false">确定</button>
-  </cover-view>
-  -->
-  </map>
-  <cover-image class='bg-arc' src="../../assets/images/control_up_bg.png"></cover-image> 
-</view>
-<view hidden="{{coverHeightHidden}}" class='bottom-container' style='height:{{coverHeight}}rpx;'>
-  <image class='bg-control-img' src="../../assets/images/control_down_bg.jpg"></image>
-  <view class='car-info-parent'>
-    <!--<image class='bg-car-img' src="{{carUrl}}" mode='aspectFit'></image>-->
-    <view class='car-info-text'>{{carInfo}}</view>
-    <view class='address-info-text'>{{addressInfo}}</view>
-  </view>
-  <view class='control-area'>
-    <!-- <view class='empty'></view>
-    <button bindtap='downloadApp' class='btn-control'>
-      <image class='icon-control' src="../../assets/images/iphone.png" mode='aspectFit'></image>
-      <text>下载APP</text>
-    </button> -->
-    <view class='empty'></view>
-    <button bindtap='openLock' class='btn-control'>
-      <image class='icon-control' src="../../assets/images/open.png" mode='aspectFit'></image>
-      <text>开锁</text>
-    </button>
-    <view class='empty'></view>
-    <button bindtap='closeLock' class='btn-control'>
-      <image class='icon-control' src="../../assets/images/close.png" mode='aspectFit'></image>
-      <text>关锁</text>
-    </button>
-    <view class='empty'></view>
-    <button bindtap='lookForCar' class='btn-control'>
-      <image class='icon-control' src="../../assets/images/find.png" mode='aspectFit'></image>
-      <text>寻车</text>
-    </button>
-    <view class='empty'></view>
-    <!--
-   <button bindtap='showCarImg' class='btn-control'>
-      <image class='icon-control' src="../../assets/images/photo.png" mode='aspectFit'></image>
-      <text>查看照片</text>
-    </button>
-    -->
-    <button bindtap='subletTap' class='btn-control'>
-      <image class='icon-control' src="../../assets/images/shareCar.png" mode='aspectFit'></image>
-      <text>分享车辆</text>
-    </button>
-    <view class='empty'></view>
-  </view>
-
-</view><!--
-<view hidden="{{coverHeightHidden2}}" class='bottom-container-no-car' style='height:{{coverHeight2}}rpx}'>
-  <view class='no-car' style='line-height:{{coverHeight2}}rpx'>暂无车辆信息</view>
-</view>-->
