@@ -407,7 +407,12 @@ Page({
             wx.showToast({
               title: '解绑成功'
             })
+            this.setData({
+              viewCarPopupShow: false
+            })
             this.fetchAgreementData();
+            return
+          
             const freshRule = this.data.agreementList.find(r => r.id === rule.id);
             if (freshRule) {
               this.openViewCarPopup({
