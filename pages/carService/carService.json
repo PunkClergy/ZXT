@@ -1,8 +1,6 @@
 {
   "navigationBarTitleText": "油量计算器",
-  "usingComponents": {
-    "custom-header": "/components/CustomHeader/index"
-  },
-  "navigationStyle": "custom",
+  "navigationBarBackgroundColor": "#EEF3F9",
+  "navigationBarTextStyle": "black",
   "disableScroll": true
 }

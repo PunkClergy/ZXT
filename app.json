@@ -27,6 +27,7 @@
     "pages/trajectoryIndex/index",
     "pages/watchVideos/index",
     "pages/carService/carService",
+    "pages/carService/oilPriceSet/oilPriceSet",
     "pages/mapSelection/map",
     "pages/system/carManager/carManager",
     "pages/carManager/carList/carList",

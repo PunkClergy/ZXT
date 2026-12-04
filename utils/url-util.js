@@ -84,7 +84,7 @@ var getEndOilAddress = {
  * 开始租车
  */
 var rentStart = {
-  URL: fin3plusUrl + "dzBussinessMobileApi/rentStart",
+  URL: fin3plusUrl + "oilDipstickapi/rentStart",
   vehId: 'vehId',
   oil: 'oil',
   panelStartImg: 'panelStartImg',
@@ -94,7 +94,7 @@ var rentStart = {
  * 还租
  */
 var rentEnd = {
-  URL: fin3plusUrl + "dzBussinessMobileApi/rentEnd",
+  URL: fin3plusUrl + "oilDipstickapi/rentEnd",
   id: 'id',
   oil: 'oil',
   vehId: 'vehId',
@@ -107,10 +107,10 @@ var rentEnd = {
  * 获取在租列表和历史
  */
 var getRentingAndHistory = {
-  URL: fin3plusUrl + "dzBussinessMobileApi/getRentingAndHistory",
+  URL: fin3plusUrl + "oilDipstickapi/dipsticHistory",
   companyId: 'companyId',
   comParam: 'comParam',
-  status: 'status',
+  rentStatus: 'rentStatus',
   page: 'page',
   vehId: 'vehId'
 }
@@ -188,7 +188,7 @@ var getOilSet = {
  * 保存油价设置
  */
 var saveOilSet = {
-  URL: fin3plusUrl + 'dzBussinessMobileApi/saveOilSet',
+  URL: fin3plusUrl + 'oilDipstickapi/saveOilSet',
   companyId: 'companyId',
   oilSet: 'oilSet',
   fwSet: 'fwSet'

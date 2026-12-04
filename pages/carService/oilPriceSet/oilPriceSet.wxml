@@ -1,0 +1,84 @@
+<view class="page">
+  <scroll-view class="scroll" scroll-y>
+    <!-- 说明 -->
+    <view class="hero">
+      <view class="hero__title">油价与加油服务费</view>
+      <view class="hero__desc">这里设置的油价、服务费，会用在还租时的补差价 / 补退计算</view>
+    </view>
+
+    <!-- 汽油价格 -->
+    <view class="section">
+      <view class="section__head">
+        <view class="section__title">
+          <view class="section__bar"></view>
+          <text>汽油价格</text>
+        </view>
+        <view class="section__add" bindtap="addOilRow">
+          <text class="section__add-icon">+</text>
+          <text>添加油号</text>
+        </view>
+      </view>
+
+      <view class="row" wx:for="{{oilItems}}" wx:key="index">
+        <view class="field field--name">
+          <input class="input" value="{{item.name}}" placeholder="如 92#" maxlength="8" data-index="{{index}}" bindinput="onOilNameInput" />
+        </view>
+        <view class="unit">元/升</view>
+        <view class="field field--value">
+          <text class="currency">¥</text>
+          <input class="input input--num" type="digit" value="{{item.value}}" placeholder="0.00" data-index="{{index}}" bindinput="onOilValueInput" />
+        </view>
+        <view class="row__del" wx:if="{{oilItems.length > 1}}" data-index="{{index}}" bindtap="delOilRow">删除</view>
+      </view>
+      <view class="section__empty" wx:if="{{!oilItems.length}}">还没有油号，点右上角添加</view>
+    </view>
+
+    <!-- 加油服务费 -->
+    <view class="section">
+      <view class="section__head">
+        <view class="section__title">
+          <view class="section__bar"></view>
+          <text>加油服务费</text>
+        </view>
+        <view class="section__add" bindtap="addFwRow">
+          <text class="section__add-icon">+</text>
+          <text>添加服务费</text>
+        </view>
+      </view>
+
+      <view class="row" wx:for="{{fwItems}}" wx:key="index">
+        <view class="field field--name">
+          <input class="input" value="{{item.name}}" placeholder="如 加油服务费" maxlength="12" data-index="{{index}}" bindinput="onFwNameInput" />
+        </view>
+        <view class="unit">元/次</view>
+        <view class="field field--value">
+          <text class="currency">¥</text>
+          <input class="input input--num" type="digit" value="{{item.value}}" placeholder="0.00" data-index="{{index}}" bindinput="onFwValueInput" />
+        </view>
+        <view class="row__del" wx:if="{{fwItems.length > 1}}" data-index="{{index}}" bindtap="delFwRow">删除</view>
+      </view>
+      <view class="section__empty" wx:if="{{!fwItems.length}}">还没有服务费项，点右上角添加</view>
+    </view>
+
+    <!-- 计算说明 -->
+    <view class="tips">
+      <view class="tips__item">
+        <text class="tips__label">补差价</text>
+        <text class="tips__formula">服务费1+服务费2+…＋油号单价×升数</text>
+      </view>
+      <view class="tips__item">
+        <text class="tips__label">补退</text>
+        <text class="tips__formula">油号单价×升数</text>
+      </view>
+    </view>
+
+    <view class="placeholder"></view>
+  </scroll-view>
+
+  <!-- 保存 -->
+  <view class="footer">
+    <view class="btn-save {{saving ? 'btn-save--disabled' : ''}}" bindtap="handleSave">
+      {{saving ? '保存中...' : '保存设置'}}
+    </view>
+  </view>
+</view>

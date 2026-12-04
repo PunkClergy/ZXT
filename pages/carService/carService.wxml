@@ -1,329 +1,246 @@
-<view class="container" style="background-image: url('{{s_background_picture_of_the_front_page}}');height: {{c_screen_height}}px;">
-
-  <!-- 自定义头部 -->
-  <custom-header title="油量计算器-自动" />
-  <!-- 车辆基本信息Card -->
-  <view class="vehicle-basic-info-container" style="height:{{searchBarHeight}}px;margin-top: {{totalNavHeight}}px">
-    <view class="vehicle-basic-content-item">
-      <view class="vehicle-content-item-head">
-        <view class="vehicle-head-left">
-          <view class="vehicle-left-category">
-            <image src="/assets/images/home/01.png" />
-            <text>{{carItem.platenumber||'-'}}</text>
-          </view>
-          <view class="split-line"></view>
-          <view class="vehicle-left-brand">
-            {{carItem.vehicleSerialName||'-'}}{{carItem.vehicleModeName||''}}
-          </view>
-          <view class="split-line"></view>
-          <view class="vehicle-left-model">
-            {{carItem.sn ?'自助取还':carItem.sn===null?'非自助取还':'-'}}
+<view class="page" style="background-image: url('{{s_background_picture_of_the_front_page}}');">
+  <view class="page-body">
+    <!-- 车辆信息 -->
+    <view class="car-card">
+      <view class="car-card__top">
+        <view class="car-identity">
+          <view class="plate-chip">{{carItem.platenumber || '未选择车辆'}}</view>
+          <view class="car-meta">
+            <text class="car-type">{{carItem.vehicleSerialName || '-'}}{{carItem.vehicleModeName || ''}}</text>
+            <view class="tag {{carItem.sn ? 'tag--ok' : 'tag--off'}}">
+              {{carItem.sn ? '自助取还' : (carItem ? '非自助取还' : '待选择')}}
+            </view>
           </view>
         </view>
-        <view class="vehicle-head-right">
-          <view class="vehicle-right-state" bindtap="handleJumpCarList">
-            <text>{{carItem?'重新选择':'选择车辆'}}</text>
-            <image src="/assets/images/home/right_1.png" />
-          </view>
+        <view class="switch-car" bindtap="handleJumpCarList">
+          <text>{{carItem ? '更换车辆' : '选择车辆'}}</text>
+          <view class="chevron"></view>
         </view>
       </view>
-      <view class="vehicle-content-item-info">
-        <view class="info-item  {{carItem.vin.length > 15 ? 'long-info-item' : ''}}">
-          <label>车架号 ：</label>
-          <text>{{carItem.vin||'-'}}</text>
-        </view>
-
-        <view class="info-item  {{carItem.xsgw.length > 15 ? 'long-info-item' : ''}}">
-          <label>油箱容积 ：</label>
-          <text>{{carItem.xsgw||0}}L</text>
-        </view>
-
-      </view>
     </view>
-  </view>
-  <!-- 详细信息 -->
-  <view class="record-container" style="height: {{c_screen_height-(searchBarHeight+totalNavHeight)}}px;">
-    <!-- <view class="record-head">
-      <text>油量计算器</text>
-      <view class="search-box">
-        <icon type="search" size="16" class="search-icon" />
-        <input placeholder="车牌号/设备号/租车人" class="search-input" />
-      </view>
-    </view> -->
-    <view class="record-info">
-      <!-- <view class="search-container" style="height:{{searchBarHeight}}px">
-        <view class="search-drop">
-          <picker bindchange="bindPickerChange" value="{{index}}" range="{{array}}">
-            <view class="picker">
-              <text>所有状态</text>
-              <image src="/assets/images/home/up.png" style="width: 20rpx;height: 30rpx;" />
-            </view>
-          </picker>
-          <picker bindchange="bindPickerChange" value="{{index}}" range="{{array}}">
-            <view class="picker">
-              <text>所有类型</text>
-              <image src="/assets/images/home/up.png" style="width: 20rpx;height: 30rpx;" />
-            </view>
-          </picker>
 
-          <picker bindchange="bindPickerChange" value="{{index}}" range="{{array}}">
-            <view class="picker">
-              <text>所有时间</text>
-              <image src="/assets/images/home/up.png" style="width: 20rpx;height: 30rpx;" />
-            </view>
-          </picker>
+    <!-- 检测记录 -->
+    <view class="record-panel">
+      <view class="record-head">
+        <view class="record-head__left">
+          <text class="record-title">检测记录</text>
+          <text class="record-sub" wx:if="{{g_total}}">共 {{g_total}} 条</text>
         </view>
-        <view class="count-text">共有{{g_total}}条记录 </view>
-      </view> -->
-      <scroll-view class="content-container" scroll-y="true" style="top:{{0}}px;" bindscrolltolower="handleLower">
-        <block wx:for="{{items}}" wx:key="index">
-          <view class="content-item">
-            <view class="content-item-head">
-              <view class="head-left">
-                <view class="left-category">
-                  <image src="/assets/images/home/01.png" />
-                  <text>{{item.platenumber}}</text>
-                </view>
-                <view class="split-line"></view>
-                <view class="left-model">
-                  {{carItem.vehicleSerialName||'-'}}{{carItem.vehicleModeName||''}}
-                </view>
+        <text class="record-hint" wx:if="{{items.length}}">上滑加载更多</text>
+      </view>
+
+      <view class="record-list-wrap">
+        <scroll-view class="record-list" scroll-y="true" bindscrolltolower="handleLower" lower-threshold="80">
+          <view class="record-card" wx:for="{{items}}" wx:key="index">
+            <view class="rc-head">
+              <view class="rc-plate">{{item.platenumber || '-'}}</view>
+              <view class="rc-badge">{{item.chargestatusname || '未知状态'}}</view>
+            </view>
+
+            <view class="rc-body">
+              <view class="oil-col">
+                <text class="oil-label">起租油量</text>
+                <view class="oil-value">{{item.startoil || 0}}<text class="oil-unit">L</text></view>
+                <view class="kv"><text class="k">检测人</text><text class="v">{{item.startusername || '-'}}</text></view>
+                <view class="kv"><text class="k">设备</text><text class="v">{{item.startsn || '-'}}</text></view>
+                <view class="kv"><text class="k">时间</text><text class="v">{{item.startdate || '-'}}</text></view>
+              </view>
+
+              <view class="oil-divider"></view>
+
+              <view class="oil-col">
+                <text class="oil-label">还租油量</text>
+                <view class="oil-value">{{item.endoil || 0}}<text class="oil-unit">L</text></view>
+                <view class="kv"><text class="k">检测人</text><text class="v">{{item.endusername || '-'}}</text></view>
+                <view class="kv"><text class="k">设备</text><text class="v">{{item.endsn || '-'}}</text></view>
+                <view class="kv"><text class="k">时间</text><text class="v">{{item.enddate || '-'}}</text></view>
               </view>
             </view>
-            <view class="content-item-info">
-              <view class="content-item-info-left">
-                <view class="info-item  {{item.startoil.length > 15 ? 'long-info-item' : ''}} info-item-title">
-                  <label>起租油量 ：</label>
-                  <text>{{item.startoil||0}}L</text>
-                </view>
-                <view class="info-item  {{item.startusername.length > 15 ? 'long-info-item' : ''}}">
-                  <label>起租检测人 ：</label>
-                  <text>{{item.startusername||'-'}}</text>
-                </view>
 
-                <view class="info-item  {{item.startsn.length > 15 ? 'long-info-item' : ''}}">
-                  <label>检测设备 ：</label>
-                  <text>{{item.startsn||'-'}}</text>
-                </view>
-
-                <view class="info-item  {{item.startdate.length > 15 ? 'long-info-item' : ''}}">
-                  <label>检测时间 ：</label>
-                  <text>{{item.startdate||'-' }}</text>
-                </view>
+            <view class="rc-footer">
+              <view class="rc-diff">
+                <text class="rc-diff__label">油量差额</text>
+                <text class="rc-diff__num">{{item.diff || 0}}L</text>
               </view>
-              <view class="content-item-info-right">
-                <view class="info-item  {{item.endoil.length > 15 ? 'long-info-item' : ''}} info-item-title">
-                  <label>还租油量 ：</label>
-                  <text>{{item.endoil||0}}L</text>
+              <view class="rc-fees">
+                <!-- 预收：暂时隐藏，恢复时把 wx:if 去掉即可 -->
+                <view class="fee" wx:if="{{false}}">
+                  <text class="fee__label">预收</text>
+                  <text class="fee__num">{{item.cost || 0}}</text>
+                  <view class="fee__info" catchtap="handleOilStatus">?</view>
                 </view>
-
-                <view class="info-item  {{item.endusername.length > 15 ? 'long-info-item' : ''}}">
-                  <label>还租检测人 ：</label>
-                  <text>{{item.endusername||'-'}}</text>
+                <view class="fee">
+                  <text class="fee__label">实收</text>
+                  <text class="fee__num">{{item.realcost || 0}}</text>
                 </view>
-
-                <view class="info-item  {{item.endsn.length > 15 ? 'long-info-item' : ''}}">
-                  <label>检测设备 ：</label>
-                  <text>{{item.endsn||'-'}}</text>
-                </view>
-
-                <view class="info-item  {{item.enddate.length > 15 ? 'long-info-item' : ''}}">
-                  <label>检测时间 ：</label>
-                  <text>{{item.enddate||'-'}}</text>
-                </view>
-              </view>
-
-
-            </view>
-            <view class="content-item-footer">
-              <view class="footer-left">
-                <view class="footer-left--one">
-                  <view>油量差额：{{item.diff||0}}L</view>
-                  <view class="footer-text">收费状态：{{item.chargestatusname||'-'}}</view>
-                </view>
-                <view class="footer-left-two">
-                  <view>预估服务费：{{item.cost||0}}
-                    <image src="/assets/images/home/wh.png" style="width: 25rpx;height: 25rpx;" bindtap="handleOilStatus" />
-                  </view>
-                  <view class="footer-text">实收服务费：{{item.realcost||0}}</view>
-                </view>
-              </view>
-              <view class="footer-right">
-                <view class="footer-right-btn" data-item="{{item}}" bindtap="handleMarkStatus">
-                  <text>标记状态</text>
-                </view>
+                <view class="mark-btn" data-item="{{item}}" bindtap="handleMarkStatus">标记</view>
               </view>
             </view>
           </view>
-        </block>
-      </scroll-view>
-    </view>
-  </view>
-  <!-- 操作按钮 -->
-  <view id="{{index}}" class="detection_button" bindtap="getOilButtonTap" wx:if="{{carItem}}">
-    <text>检测油量</text>
-  </view>
-</view>
-<!-- 标记状态弹窗 -->
-<view wx:if="{{markStatusMod}}">
-  <view class="new-modal-content" style="height: {{c_screen_height/4}}px;top: {{c_screen_height/3}}px;width: {{c_screen_width-50}}px;">
-    <view class="new-modal-head">
-      标记收费状态
-    </view>
-    <view class="new-modal-info">
-      <radio-group bindchange="handleRadioChange">
-        <label>
-          <radio value="1" checked="{{charging == 1}}" />已收费
-          <input placeholder="实收金额" bindinput="handleBindinput" />
-        </label>
-        <label>
-          <radio value="2" checked="{{charging == 2}}" />未收费
-        </label>
-      </radio-group>
-    </view>
-    <view class="new-modal-footer">
-      <view class="new-modal-footer-btn" bindtap="handleMarkCance">取消</view>
-      <view class="new-modal-footer-btn blue-button" bindtap="handleMarkSubmit">确定</view>
-    </view>
-  </view>
-</view>
-<!-- 油量计算弹窗 -->
-<view wx:if="{{oidStatusMod}}">
-  <view class="new-modal-content" style="height: {{c_screen_height/4}}px;top: {{c_screen_height/3}}px;width: {{c_screen_width-50}}px;">
-    <view class="new-modal-head">
-      预估服务费计算方式
-    </view>
-    <view class="new-modal-info">
-      <view class="oid-text">油价*差额+设定服务费</view>
-    </view>
-    <view class="new-modal-footer">
-      <view class="new-modal-footer-btn blue-button" bindtap="handleOidMarkSubmit">确定</view>
-    </view>
-  </view>
-</view>
 
+          <view class="list-end" wx:if="{{items.length && !hasMore}}">已经到底啦</view>
+          <view class="list-bottom-space"></view>
+        </scroll-view>
 
-<!-- 原有部分 -->
-<view wx:if="{{items.length == 0}}" class="scrollView_noDataTip">无数据</view>
+        <view class="empty" wx:if="{{items.length == 0 && !loading}}">
+          <view class="empty__icon">
+            <view class="empty__drop"></view>
+          </view>
+          <text class="empty__text">暂无检测记录</text>
+          <text class="empty__hint">{{carItem ? '点下方按钮开始检测油量' : '请先选择一辆车'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
 
-<action-sheet hidden="{{isShowOilSheet}}" bindchange="actionSheetChange" z-index="{{ 999 }}">
-  <block wx:for-items="{{oilItems}}" wx:key="index">
-    <action-sheet-item id="{{item.id}}" bindtap="sheetTap">{{item.name}}</action-sheet-item>
+  <!-- 检测油量 -->
+  <view class="fab-bar" wx:if="{{carItem}}">
+    <view class="fab {{carItem.sn ? '' : 'is-disabled'}}" bindtap="getOilButtonTap" hover-class="fab--hover">
+      <view class="fab__icon"></view>
+      <text class="fab__text">检测油量</text>
+    </view>
+  </view>
+
+  <!-- 标记收费状态 -->
+  <block wx:if="{{markStatusMod}}">
+    <view class="mask" bindtap="handleMarkCance"></view>
+    <view class="sheet">
+      <view class="sheet__handle"></view>
+      <view class="sheet__head">
+        <text class="sheet__title">标记收费状态</text>
+        <text class="sheet__sub">仅修正该条检测记录的收费结果</text>
+      </view>
+
+      <view class="status-options">
+        <view class="status-option {{charging == 1 ? 'is-active' : ''}}" bindtap="handleRadioChange" data-value="1">
+          <view class="status-option__dot"></view>
+          <text class="status-option__text">已收费</text>
+        </view>
+        <view class="status-option {{charging == 2 ? 'is-active' : ''}}" bindtap="handleRadioChange" data-value="2">
+          <view class="status-option__dot"></view>
+          <text class="status-option__text">未收费</text>
+        </view>
+      </view>
+
+      <view class="amount-field" wx:if="{{charging == 1}}">
+        <text class="amount-field__label">实收金额</text>
+        <view class="amount-field__input">
+          <text class="amount-field__unit">¥</text>
+          <input type="digit" placeholder="0.00" placeholder-class="amount-placeholder" value="{{charging_value}}" bindinput="handleBindinput" />
+        </view>
+      </view>
+
+      <view class="sheet__footer">
+        <view class="btn btn--ghost" bindtap="handleMarkCance">取消</view>
+        <view class="btn btn--primary" bindtap="handleMarkSubmit">保存</view>
+      </view>
+    </view>
   </block>
-  <action-sheet-cancel class="cancel">取消</action-sheet-cancel>
-</action-sheet>
-<!-- 请选择设备 -->
-<!-- <view class="modal-mask" bindtap="hideModal" wx:if="{{showModal}}"></view>
-<view wx:if="{{showModal}}">
-<view class="modal-content">
-  <view style="margin-top: 50rpx;">
-    <view class="model-text" style="color: gray;">请选择设备：</view>
-    <scroll-view scroll-y="true" class="model-text" style="height: 390rpx; margin-top: 20rpx;">
-      <radio-group bindchange="radioChange">
-        <label style="display: flex;height: 70rpx;" wx:for="{{snitems}}" wx:key="{{item.idc}}">
 
-          <view style="height: 60rpx;">
-            <radio value="{{item.idc}}" style="transform:scale(0.8);line-height: 60rpx;" />
-          </view>
-          <view style="height: 60rpx;line-height: 60rpx;">{{item.idc}}</view>
-        </label>
-      </radio-group>
-    </scroll-view>
-    <view class="fengexian" style="position:absolute;bottom:92rpx;"></view>
-    <view style="display:flex;width: 100%;position:absolute;bottom:0;">
-      <button class='cancelbtn' bindtap='cancelButttonTap'>取消</button>
-      <button class='btn' bindtap='sureButtonTap'>确定</button>
+  <!-- 服务费计算方式 -->
+  <block wx:if="{{oidStatusMod}}">
+    <view class="mask" bindtap="handleOidMarkSubmit"></view>
+    <view class="dialog">
+      <view class="dialog__icon">¥</view>
+      <text class="dialog__title">预估服务费</text>
+      <text class="dialog__desc">油价 × 油量差额 + 设定的服务费</text>
+      <view class="dialog__btn" bindtap="handleOidMarkSubmit">我知道了</view>
     </view>
-  </view>
-</view>
-</view> -->
-<!-- 请选择设备 -->
-<block>
-  <view class="modal-mask" wx:if="{{showModal}}" bindtap="cancelButttonTap"></view>
-  <view class="modal-base-map" wx:if="{{showModal}}">
-    <form bindsubmit="sureButtonTap">
-      <view class="modal-container">
-        <view class="modal-container-head">
-          <text>发送电子钥匙</text>
-          <image src="/assets/images/home/right_1.png" bindtap="cancelButttonTap" />
-        </view>
-        <view class="modal-container-middle">
-          <radio-group bindchange="radioChange" style="display: flex;flex-direction: column;gap: 25rpx;">
-            <view class="middle-form-item" wx:for="{{snitems}}" wx:key="{{index}}">
-              <label>设备编号</label>
-              <view class="modal-form-region">
-                <view>{{item.idc}}</view>
-                <view>
-                  <radio value="{{item.idc}}" style="transform:scale(0.8)" />
-                </view>
-              </view>
-            </view>
-          </radio-group>
+  </block>
 
-        </view>
-        <view class="modal-container-footer">
-          <button formType="submit">确认</button>
+  <!-- 检测完成 -->
+  <block wx:if="{{oilShowModal}}">
+    <view class="mask" bindtap="oilcancelButttonTap"></view>
+    <view class="dialog dialog--oil">
+      <view class="dialog__head">
+        <text class="dialog__title">检测完成</text>
+        <view class="dialog__close" bindtap="oilcancelButttonTap"></view>
+      </view>
+
+      <view class="ring-wrap">
+        <canvas type="2d" id="progressCanvas" class="ring"></canvas>
+        <view class="ring-center">
+          <text class="ring-label">本次检测油量</text>
+          <view class="ring-value">{{remaining_oil_quantity}}<text class="ring-unit">L</text></view>
+          <view class="ring-percent">{{progress}}%</view>
         </view>
       </view>
-    </form>
-  </view>
-</block>
 
-
-<!-- 检测完毕弹窗 -->
-<block>
-  <view class="modal-mask" wx:if="{{oilShowModal}}" bindtap="oilcancelButttonTap"></view>
-  <view class="modal-base-map" wx:if="{{oilShowModal}}">
-    <view class="modal-container">
-      <view class="modal-container-head">
-        <text>检测完毕！请选择检测状态</text>
-        <image src="/assets/images/home/right_1.png" bindtap="oilcancelButttonTap" />
-      </view>
-      <view class="modal-container-middle">
-        <view class="yh-container">
-          <canvas type="2d" id="progressCanvas" style="width: 200px; height: 200px;"></canvas>
-          <!-- 中间的内容 -->
-          <view class="center-content">
-            <view class="info">本次检测油量</view>
-            <view class="num">{{remaining_oil_quantity}}<text class="info" style="font-weight: bold;">L</text></view>
-            <view class="progress">{{progress}}%</view>
-          </view>
-
+      <view class="ring-meta">
+        <view class="ring-meta__item">
+          <text class="ring-meta__label">油箱容积</text>
+          <text class="ring-meta__value">{{carItem.xsgw || 0}}L</text>
+        </view>
+        <view class="ring-meta__line"></view>
+        <view class="ring-meta__item">
+          <text class="ring-meta__label">检测设备</text>
+          <text class="ring-meta__value">{{carItem.sn || '-'}}</text>
         </view>
       </view>
-      <view class="modal-container-footer">
-        <button style="width: 30%;" bindtap='startRent'>起租</button>
-        <button style="width: 30%;background: #fff;border:1px solid #1B64B1 ; color: #1B64B1;" bindtap='rentEnd'>还租</button>
+
+      <view class="dialog__actions">
+        <view class="btn btn--ghost" bindtap="rentEnd">办理还租</view>
+        <view class="btn btn--primary" bindtap="startRent">确认起租</view>
       </view>
     </view>
-  </view>
-</block>
+  </block>
 
+  <!-- 选择起租订单 -->
+  <block wx:if="{{orderShowModal}}">
+    <view class="mask" bindtap="hideModal"></view>
+    <view class="sheet">
+      <view class="sheet__handle"></view>
+      <view class="sheet__head">
+        <text class="sheet__title">选择起租订单</text>
+        <text class="sheet__sub">可直接还租，或指定某笔起租订单结算</text>
+      </view>
 
-
-
-<view class="modal-mask" bindtap="hideModal" wx:if="{{orderShowModal}}"></view>
-<view wx:if="{{orderShowModal}}">
-  <view class="modal-content">
-    <view style="margin-top: 50rpx;">
-      <view class="model-text" style="color: gray;">请选择起租订单：</view>
-      <scroll-view scroll-y="true" class="model-text" style="height: 390rpx; margin-top: 20rpx;">
-        <radio-group bindchange="orderRadioChange">
-          <label style="display: flex;height: 70rpx;" wx:for="{{qzOrderitems}}" wx:key="id">
-
-            <view style="height: 60rpx;">
-              <radio value="{{item.id}}" style="transform:scale(0.8);line-height: 60rpx;" />
-            </view>
-            <view style="height: 60rpx;line-height: 60rpx;">{{item.startdate + '   油量：'+item.startoil+'L'}}</view>
-          </label>
-        </radio-group>
+      <scroll-view scroll-y="true" class="order-list">
+        <view class="order-item {{selectedQzOrder == item.id ? 'is-active' : ''}}"
+          wx:for="{{qzOrderitems}}" wx:key="id"
+          bindtap="orderRadioChange" data-value="{{item.id}}">
+          <view class="order-item__left">
+            <text class="order-item__date">{{item.startdate}}</text>
+            <text class="order-item__oil">起租油量 {{item.startoil}}L</text>
+          </view>
+          <view class="order-item__dot"></view>
+        </view>
+        <view class="order-empty" wx:if="{{!qzOrderitems.length}}">当前没有在租订单</view>
       </scroll-view>
-      <view class="fengexian" style="position:absolute;bottom:92rpx;"></view>
-      <view style="display:flex;width: 100%;position:absolute;bottom:0;">
-        <button class='btn' bindtap='zhijieRentEnd'>直接还租</button>
-        <button class='btn' bindtap='qizhuRentEnd'>选订单还租</button>
-        <button class='btn' bindtap='rentEndCancel'>关闭</button>
+
+      <view class="sheet__footer">
+        <view class="btn btn--ghost" bindtap="rentEndCancel">关闭</view>
+        <view class="btn btn--ghost" bindtap="zhijieRentEnd">直接还租</view>
+        <view class="btn btn--primary" bindtap="qizhuRentEnd">按订单还租</view>
       </view>
     </view>
-  </view>
+  </block>
+
+  <!-- 油价档位 -->
+  <block wx:if="{{oilSheetShow}}">
+    <view class="mask" bindtap="closeOilSheet"></view>
+    <view class="sheet">
+      <view class="sheet__handle"></view>
+      <view class="sheet__head">
+        <text class="sheet__title">选择结算油价</text>
+        <text class="sheet__sub">本次还租将按所选油号单价计算补差价</text>
+      </view>
+
+      <scroll-view scroll-y="true" class="oil-list">
+        <view class="oil-opt" wx:for="{{oilItems}}" wx:key="id" id="{{item.id}}" bindtap="sheetTap">
+          <view class="oil-opt__icon">油</view>
+          <view class="oil-opt__text">
+            <text class="oil-opt__name">{{item.name}}</text>
+            <text class="oil-opt__desc">点击按此油价结算</text>
+          </view>
+          <view class="oil-opt__arrow"></view>
+        </view>
+        <view class="order-empty" wx:if="{{!oilItems.length}}">还没有配置油价，请先到「油价设定」添加</view>
+      </scroll-view>
+
+      <view class="sheet__footer">
+        <view class="btn btn--ghost btn--full" bindtap="closeOilSheet">取消</view>
+      </view>
+    </view>
+  </block>
 </view>

@@ -204,6 +204,15 @@ Page({
     const {
       item
     } = evt.currentTarget.dataset
+    // 上一页主动接收车辆（如油量计算页），用 navigateBack 回传，
+    // 避免 redirectTo 在页面栈里再压一个同名页面，出现两个实例互相串数据
+    const pages = getCurrentPages()
+    const prevPage = pages.length > 1 ? pages[pages.length - 2] : null
+    if (prevPage && typeof prevPage.updateCarItem === 'function') {
+      prevPage.updateCarItem(item)
+      wx.navigateBack()
+      return
+    }
     if (this.data.allParams) {
       wx.redirectTo({
         url: `${this.data.g_source}?datails=${JSON.stringify(item)}&allParams=${this.data.allParams}&type=${this.data.type}`
@@ -374,6 +383,18 @@ Page({
       carOwnerName: this.data.carOwnerName == '智信通' ? this.data.carOwnerName : this.data.carOwnerNameValue,
       id: this.data.id || ''
     };
+    // 油箱容量：留空不传，有值则转数字
+    const xsgw = String(param.xsgw == null ? '' : param.xsgw).trim();
+    if (!xsgw) {
+      delete param.xsgw;
+    } else {
+      const num = Number(xsgw);
+      if (isNaN(num) || num <= 0) {
+        showToast('油箱容量请填写大于 0 的数字');
+        return;
+      }
+      param.xsgw = num;
+    }
     const validations = [{
         field: 'platenumber',
         message: '请填写车牌号'

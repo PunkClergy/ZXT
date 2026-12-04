@@ -15,6 +15,8 @@ import {
 } from '../../../utils/request/http';
 var that;
 var app = getApp();
+// 油量 / 油尺相关接口统一走 k1sw 域名
+const OIL_BASE = 'https://k1sw.wiselink.net.cn/';
 Page({
 
   /**
@@ -156,7 +158,7 @@ Page({
     if (carItem) {
       appUtil.showLoading("加载中...")
       const page = this.data.page;
-      const url = getApp().data.k1swUrl + u_url.u_dipsticHistory.URL;
+      const url = OIL_BASE + u_url.u_dipsticHistory.URL;
       const param = {
         [u_url.u_dipsticHistory.page]: page,
         [u_url.u_dipsticHistory.vehId]: carItem.id,
@@ -252,7 +254,7 @@ Page({
         complete: (res) => {}
       })
     } else {
-      const url = getApp().data.k1swUrl + u_url.u_setChargeStatus.URL;
+      const url = OIL_BASE + u_url.u_setChargeStatus.URL;
       const param = {
         [u_url.u_setChargeStatus.oilRecordId]: markildId,
         [u_url.u_setChargeStatus.chargeStatus]: charging,
@@ -431,7 +433,7 @@ Page({
     }
     param[urlUtil.getRentReadyCarList.page] = that.data.page;
     appUtil.showLoading("加载中...")
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.getRentReadyCarList.URL, param, function (res) {
+    appUtil.byPost(OIL_BASE + urlUtil.getRentReadyCarList.URL, param, function (res) {
       appUtil.hideLoading();
       if (res) {
         var data = res.data;
@@ -461,7 +463,7 @@ Page({
     var param = {};
     param[urlUtil.getOilDeviceList.companyId] = app.data.userInfo.fin3CompanyId;
     appUtil.showLoading("加载中...")
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.getOilDeviceList.URL, param, function (res) {
+    appUtil.byPost(OIL_BASE + urlUtil.getOilDeviceList.URL, param, function (res) {
       appUtil.hideLoading();
       if (res) {
         var data = res.data;
@@ -483,7 +485,7 @@ Page({
     var param = {};
     param[urlUtil.getOilAddress.sn] = sn;
     appUtil.showLoading("加载中...")
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.getOilAddress.URL, param, function (res) {
+    appUtil.byPost(OIL_BASE + urlUtil.getOilAddress.URL, param, function (res) {
       appUtil.hideLoading();
       if (res) {
         var data = res.data;
@@ -971,7 +973,7 @@ Page({
     param[urlUtil.isShowOil.vehId] = vehId;
     param[urlUtil.isShowOil.oil] = oil;
     appUtil.showLoading("加载中...")
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.isShowOil.URL, param, function (res) {
+    appUtil.byPost(OIL_BASE + urlUtil.isShowOil.URL, param, function (res) {
       appUtil.hideLoading();
       if (res) {
         var data = res.data;
@@ -1008,7 +1010,7 @@ Page({
     param[urlUtil.hasShowOil.oilDeviceIdc] = oilDeviceIdc;
     param[urlUtil.hasShowOil.companyId] = app.data.userInfo.fin3CompanyId;;
     appUtil.showLoading("加载中...")
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.hasShowOil.URL, param, function (res) {
+    appUtil.byPost(OIL_BASE + urlUtil.hasShowOil.URL, param, function (res) {
       appUtil.hideLoading();
       if (res) {
         var data = res.data;
@@ -1146,17 +1148,18 @@ Page({
 
     param[urlUtil.getRentingAndHistory.page] = that.data.page;
     appUtil.showLoading("加载中...")
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.getRentingAndHistory.URL, param, function (res) {
+    // 该接口走 GET，参数拼在 query 上
+    appUtil.byGet(OIL_BASE + urlUtil.getRentingAndHistory.URL, param, function (res) {
       appUtil.hideLoading();
-      if (res) {
+      if (res && res.data) {
         var data = res.data;
         if (data.code == 1000) {
 
-          if (that.data.page > 1 && data.content.length == 0) {
+          if (that.data.page > 1 && (data.content || []).length == 0) {
             appUtil.showToast("已加载全部数据")
           }
           that.setData({
-            items: that.data.items.concat(data.content)
+            items: that.data.items.concat(data.content || [])
           })
         } else {
           appUtil.showModal(data.msg, false, function () {});
@@ -1175,13 +1178,13 @@ Page({
     param[urlUtil.getRentingAndHistory.vehId] = that.data.carItem.id;
     param[urlUtil.getRentingAndHistory.status] = 0; //在租
     appUtil.showLoading("加载中...")
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.getRentingAndHistory.URL, param, function (res) {
+    appUtil.byGet(OIL_BASE + urlUtil.getRentingAndHistory.URL, param, function (res) {
       appUtil.hideLoading();
-      if (res) {
+      if (res && res.data) {
         var data = res.data;
         if (data.code == 1000) {
           that.setData({
-            qzOrderitems: data.content
+            qzOrderitems: data.content || []
           })
         } else {
           appUtil.showModal(data.msg, false, function () {});
@@ -1203,7 +1206,7 @@ Page({
     // checkerName = getApp().data.userInfo.realname
     param[urlUtil.rentStart.oil] = that.data.currentOil;
     appUtil.showLoading("加载中...")
-    appUtil.uploadFile2(getApp().data.fin3Url + urlUtil.rentStart.URL, urlUtil.rentStart.panelStartImg, cellData.startPhotoPath, param, function (res) {
+    appUtil.uploadFile2(OIL_BASE + urlUtil.rentStart.URL, urlUtil.rentStart.panelStartImg, cellData.startPhotoPath, param, function (res) {
       appUtil.hideLoading();
       if (res) {
         var data = res.data;
@@ -1265,7 +1268,8 @@ Page({
     param[urlUtil.rentEnd.oil] = that.data.currentOil;
     param[urlUtil.rentEnd.vehId] = that.data.carItem.id;
     appUtil.showLoading("加载中...")
-    appUtil.uploadFile2(getApp().data.fin3Url + urlUtil.rentEnd.URL, urlUtil.rentEnd.panelEndImg, null, param, function (res) {
+    // 该接口走 form-data（multipart 上传）
+    appUtil.uploadFile2(OIL_BASE + urlUtil.rentEnd.URL, urlUtil.rentEnd.panelEndImg, null, param, function (res) {
       appUtil.hideLoading();
       if (res) {
 
@@ -1301,7 +1305,7 @@ Page({
     var param = {};
     param[urlUtil.getOilPriceList.companyId] = app.data.userInfo.fin3CompanyId;;
     appUtil.showLoading("加载中...")
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.getOilPriceList.URL, param, function (res) {
+    appUtil.byPost(OIL_BASE + urlUtil.getOilPriceList.URL, param, function (res) {
       appUtil.hideLoading();
       if (res) {
         var data = res.data;
@@ -1343,7 +1347,7 @@ Page({
     param[urlUtil.saveOilLog.mobilemode] = that.data.mobilemode;
     param[urlUtil.saveOilLog.vehid] = that.data.carItem.id;
     param[urlUtil.saveOilLog.msg] = that.data.msg
-    appUtil.byPost(getApp().data.fin3Url + urlUtil.saveOilLog.URL, param, function (res) {
+    appUtil.byPost(OIL_BASE + urlUtil.saveOilLog.URL, param, function (res) {
       console.log("日志上传成功")
     });
   }

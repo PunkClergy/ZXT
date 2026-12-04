@@ -150,6 +150,16 @@
             </block>
           </view>
 
+          <!-- 油箱容量 -->
+          <view class="card-info-item">
+            <label>油箱容量(L)</label>
+            <block>
+              <view class="card-info-item-input">
+                <input type="digit" placeholder="请输入油箱容量，如 50" value="{{params.xsgw}}" data-item="xsgw" bindinput="handleBindinput" />
+              </view>
+            </block>
+          </view>
+
           <!-- 当前总里程 -->
           <view class="card-info-item">
             <label>当前总里程(km)</label>
@@ -168,7 +178,7 @@
               </view>
             </block>
           </view>
-          <!-- 油箱容积 -->
+          <!-- 保养周期里程 -->
           <view class="card-info-item">
             <label>保养周期里程(km)</label>
             <block>
