@@ -55,15 +55,23 @@
               </view>
             </view>
 
-            <!-- 时间单独一行占满宽度，不做省略 -->
+            <!-- 时间 / 地点单独一行占满宽度，不做省略 -->
             <view class="rc-times">
               <view class="rc-time">
                 <text class="rc-time__label">起租时间</text>
                 <text class="rc-time__value">{{item.startdate || '-'}}</text>
               </view>
               <view class="rc-time">
+                <text class="rc-time__label">起租地点</text>
+                <text class="rc-time__value">{{item.startposition || '-'}}</text>
+              </view>
+              <view class="rc-time">
                 <text class="rc-time__label">还租时间</text>
                 <text class="rc-time__value">{{item.enddate || '-'}}</text>
+              </view>
+              <view class="rc-time">
+                <text class="rc-time__label">还租地点</text>
+                <text class="rc-time__value">{{item.endposition || '-'}}</text>
               </view>
             </view>
 
