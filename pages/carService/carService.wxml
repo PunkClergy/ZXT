@@ -42,8 +42,7 @@
                 <text class="oil-label">起租油量</text>
                 <view class="oil-value">{{item.startoil || 0}}<text class="oil-unit">L</text></view>
                 <view class="kv"><text class="k">检测人</text><text class="v">{{item.startusername || '-'}}</text></view>
-                <view class="kv"><text class="k">设备</text><text class="v">{{item.startsn || '-'}}</text></view>
-                <view class="kv"><text class="k">时间</text><text class="v">{{item.startdate || '-'}}</text></view>
+                <view class="kv"><text class="k">设备</text><text class="v">{{item.startSn || '-'}}</text></view>
               </view>
 
               <view class="oil-divider"></view>
@@ -52,15 +51,26 @@
                 <text class="oil-label">还租油量</text>
                 <view class="oil-value">{{item.endoil || 0}}<text class="oil-unit">L</text></view>
                 <view class="kv"><text class="k">检测人</text><text class="v">{{item.endusername || '-'}}</text></view>
-                <view class="kv"><text class="k">设备</text><text class="v">{{item.endsn || '-'}}</text></view>
-                <view class="kv"><text class="k">时间</text><text class="v">{{item.enddate || '-'}}</text></view>
+                <view class="kv"><text class="k">设备</text><text class="v">{{item.endSn || '-'}}</text></view>
+              </view>
+            </view>
+
+            <!-- 时间单独一行占满宽度，不做省略 -->
+            <view class="rc-times">
+              <view class="rc-time">
+                <text class="rc-time__label">起租时间</text>
+                <text class="rc-time__value">{{item.startdate || '-'}}</text>
+              </view>
+              <view class="rc-time">
+                <text class="rc-time__label">还租时间</text>
+                <text class="rc-time__value">{{item.enddate || '-'}}</text>
               </view>
             </view>
 
             <view class="rc-footer">
               <view class="rc-diff">
                 <text class="rc-diff__label">油量差额</text>
-                <text class="rc-diff__num">{{item.diff || 0}}L</text>
+                <text class="rc-diff__num {{ (item.oildiff || item.oildiff === 0) ? '' : 'is-empty' }}">{{ (item.oildiff || item.oildiff === 0) ? item.oildiff + 'L' : '-' }}</text>
               </view>
               <view class="rc-fees">
                 <!-- 预收：暂时隐藏，恢复时把 wx:if 去掉即可 -->

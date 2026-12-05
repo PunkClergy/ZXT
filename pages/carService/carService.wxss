@@ -292,6 +292,33 @@
   white-space: nowrap;
 }
 
+/* 时间：独立一行，完整展示不省略 */
+.rc-times {
+  margin-top: 18rpx;
+}
+
+.rc-time {
+  display: flex;
+  align-items: baseline;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.rc-time__label {
+  flex-shrink: 0;
+  width: 108rpx;
+  color: var(--c-text-mute);
+}
+
+.rc-time__value {
+  flex: 1;
+  min-width: 0;
+  color: #4A5058;
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
 .rc-footer {
   display: flex;
   align-items: center;
@@ -317,6 +344,11 @@
   font-weight: 700;
   color: var(--c-accent);
   font-variant-numeric: tabular-nums;
+}
+
+.rc-diff__num--empty,
+.rc-diff__num.is-empty {
+  color: var(--c-text-mute);
 }
 
 .rc-fees {
